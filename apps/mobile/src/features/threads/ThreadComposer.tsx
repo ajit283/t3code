@@ -99,7 +99,6 @@ import {
   COMPOSER_BOTTOM_GUTTER,
   COMPOSER_TRANSITION_DURATION_MS,
   ComposerSurface,
-  INLINE_EDITOR_MIN_WIDTH,
   useComposerChrome,
   useCompactComposerEditor,
 } from "../../components/ComposerSurface";
@@ -589,16 +588,28 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     voiceInput.state.phase === "post-processing";
   // The spoken message is the content, so Send takes the slot an empty draft gives to Stop or Resume.
   const dictationOwnsSend = isRecordingDictation || voiceInput.sendPending;
+  const chrome = useComposerChrome();
+  const compactBeforeSend =
+    props.compactBeforeSend && !showResumeAction && queuedEdit === null
+      ? props.compactBeforeSend
+      : null;
+  const [compactRowWidth, setCompactRowWidth] = useState(0);
+  const compactAttachmentLimit = compactRowWidth >= 500 ? 3 : 1;
+  // A thumbnail and overflow count need 68pt beside the controls and a tappable editor.
+  const crowdedRow =
+    compactRowWidth > 0 &&
+    (compactRowWidth < (chrome.controlSize === "large" ? 344 : 320) ||
+      (compactBeforeSend !== null && compactRowWidth < 500));
   const isExpanded = isFocused || settingsSheetPresentation.keepsComposerExpanded;
   const showAttachmentStrip =
     isExpanded ||
+    (crowdedRow && stripAttachments.length > 0) ||
     stripAttachments.some((attachment) => voiceMessageDuration(attachment) !== null) ||
     queuedEditAttachments.some((attachment) => voiceMessageDuration(attachment) !== null);
   const offeredPromptSuggestion =
     draftMessage.length === 0 ? (props.promptSuggestion ?? null) : null;
   const editorPlaceholder = offeredPromptSuggestion ?? props.placeholder;
   const editorPlaceholderHint = offeredPromptSuggestion === null ? undefined : gt`Space to use`;
-  const { usesLargeControls, paddingVertical: surfacePaddingVertical } = useComposerChrome();
   const showsCommandMenu =
     !isEditorLocked &&
     composerMenu.trigger !== null &&
@@ -614,8 +625,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         onDismiss={voiceInput.cancel}
       />
     ) : null;
-  const [compactRowWidth, setCompactRowWidth] = useState(0);
-  const compactAttachmentLimit = compactRowWidth >= 500 ? 3 : 1;
   // Animate only while typing; a thread switch or restored draft lands in place.
   const compactEditor = useCompactComposerEditor(
     bodyText,
@@ -897,7 +906,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     // Only the expanded label can truncate; shrinking the icon-only control clips the icon.
     <View className={compactEditor.isExpanded ? "min-w-0 shrink" : "shrink-0"}>
       <ComposerModelControl
-        size={usesLargeControls ? "large" : "regular"}
+        size={chrome.controlSize}
         modelOption={currentModelOption}
         selection={currentModelSelection}
         provider={selectedProviderStatus?.driver}
@@ -910,15 +919,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     </View>
   );
 
-  const compactBeforeSend =
-    props.compactBeforeSend && !showResumeAction && queuedEdit === null
-      ? props.compactBeforeSend
-      : null;
   const compactTokens = compactBeforeSend ? formatTokens(compactBeforeSend.tokens) : null;
   const compactControl =
     compactBeforeSend && compactTokens !== null ? (
       <ComposerInlineControl
-        size={usesLargeControls ? "large" : "regular"}
+        size={chrome.controlSize}
         icon="arrow.down.right.and.arrow.up.left"
         label={compactTokens}
         selected={!compactBeforeSend.keepFullHistory}
@@ -1043,10 +1048,10 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         <ComposerSurface
           animateLayout={false}
           style={{
-            borderRadius: usesLargeControls ? 31 : 27,
+            borderRadius: chrome.borderRadius,
             borderCurve: "circular",
             overflow: "hidden",
-            paddingVertical: surfacePaddingVertical,
+            paddingVertical: chrome.paddingVertical,
           }}
         >
           {showsCommandMenu ? dictationError : null}
@@ -1073,9 +1078,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
               setCompactRowWidth(event.nativeEvent.layout.width);
             }}
           >
-            <View className="flex-row items-end">
+            <View className="flex-row items-end" style={{ paddingStart: chrome.attachmentInset }}>
               <ComposerAttachmentButton
-                size={usesLargeControls ? "large" : "regular"}
+                size={chrome.controlSize}
                 disabled={isEditorLocked}
                 supportsFiles={
                   props.serverConfig?.environment.capabilities.fileAttachments !== undefined
@@ -1088,14 +1093,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                 className="min-w-0 flex-1"
                 onLayout={compactEditor.onEditorLayout}
                 style={[
-                  {
-                    minWidth:
-                      compactEditor.isExpanded ||
-                      stripAttachments.length > 0 ||
-                      compactControl !== null
-                        ? 0
-                        : INLINE_EDITOR_MIN_WIDTH,
-                  },
                   compactEditor.containerStyle,
                   compactEditor.isExpanded ? { flex: 0, width: 0 } : undefined,
                 ]}
@@ -1286,7 +1283,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   {modelControl}
                 </Animated.View>
                 <ComposerDictationButton
-                  size={usesLargeControls ? "large" : "regular"}
+                  size={chrome.controlSize}
                   state={voiceInput.state}
                   statusLabel={voicePresentation.statusLabel}
                   rawAudio={acceptsAudio && rawAudioEnabled === true}
@@ -1298,7 +1295,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                 />
                 {showStopAction && !dictationOwnsSend ? (
                   <ComposerActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={chrome.controlSize}
                     accessibilityLabel={gt`Stop agent`}
                     icon="stop.fill"
                     variant="danger"
@@ -1307,7 +1304,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   />
                 ) : showResumeAction && !dictationOwnsSend ? (
                   <ComposerActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={chrome.controlSize}
                     accessibilityLabel={gt`Resume thread`}
                     icon="play"
                     disabled={!props.canOperateThread || resumingQueue}
@@ -1315,7 +1312,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   />
                 ) : (
                   <SendActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={chrome.controlSize}
                     accessibilityLabel={sendBlockedReason ?? sendLabel}
                     presentation={sendPresentation}
                     disabled={!canTapSend}

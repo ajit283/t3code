@@ -183,7 +183,6 @@ const composerHeightTransition: LayoutAnimationFunction = (values) => {
   };
 };
 const COMPOSER_LAYOUT_TRANSITION = Platform.OS === "android" ? undefined : composerHeightTransition;
-// Share of the one-row composer the draft keeps; a long model name truncates first.
 export const INLINE_EDITOR_MIN_WIDTH = "40%";
 const INLINE_EDITOR_HEIGHT = 36;
 
@@ -262,11 +261,13 @@ export function useComposerChrome() {
   const sidebarWorkspaceTabs = useSidebarWorkspaceTabs();
   const deviceType = useDeviceType();
   const usesLargeControls = sidebarWorkspaceTabs === "picker" || deviceType === "pad";
+  const paddingVertical = usesLargeControls ? 9 : floatingSidebarComposer ? 6 : 2;
   return {
-    usesLargeControls,
     controlSize: usesLargeControls ? ("large" as const) : ("regular" as const),
     borderRadius: usesLargeControls ? 31 : 27,
-    paddingVertical: usesLargeControls ? 9 : floatingSidebarComposer ? 6 : 2,
+    paddingVertical,
+    // Center the 44pt attachment target in the large pill's end cap.
+    attachmentInset: Platform.OS === "ios" ? Math.max(4, paddingVertical) : 0,
   };
 }
 
