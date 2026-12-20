@@ -1,4 +1,5 @@
 import { EnvironmentId, type ScopedThreadRef, ThreadId } from "@t3tools/contracts";
+import { openInSafari } from "@t3tools/shared/url";
 import { describe, expect, it } from "@effect/vitest";
 
 import { messageLinkTarget, threadLinkRef } from "./messageLinks.ts";
@@ -19,6 +20,19 @@ const known = (...refs: ReadonlyArray<ScopedThreadRef>) => ({
 });
 
 describe("messageLinkTarget", () => {
+  it("keeps the original review anchor when Nitro declines the Safari handoff", async () => {
+    const url = "https://git.example/team/repo/-/merge_requests/42#note_123";
+    const target = messageLinkTarget(url);
+    if (target.kind !== "web") throw new Error("Expected a web link");
+    const calls: string[] = [];
+    const opened = await openInSafari(target.url, async (href) => {
+      calls.push(href);
+      return href === url;
+    });
+    expect(opened).toBe(true);
+    expect(calls).toEqual([`x-safari-${url}`, url]);
+  });
+
   it("opens a thread route on the environment's own server as a thread", () => {
     const origins = ["https://t3.example.com:8443/"];
     expect(

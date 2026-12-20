@@ -1,4 +1,6 @@
 import { T3Platform } from "app-t3platform";
+import { openInSafari, webLinkUrl } from "@t3tools/shared/url";
+import { Platform } from "nitro-ui-core";
 
 let instance: T3Platform | undefined;
 
@@ -47,7 +49,19 @@ export function copyText(text: string): void {
   t3Platform().copyText(text);
 }
 
-/** Opens a web link in Safari (or the app that claims it). */
-export function openUrl(url: string): void {
+/** Sign-in and secret requests must use their original system handoff. */
+export function openSystemUrl(url: string): void {
   void t3Platform().openURL(url);
+}
+
+/** True when iOS takes the tap and the caller should skip its in-app preview. */
+export function openWebLinkOnIOS(url: string | null | undefined): boolean {
+  const web = Platform.OS === "ios" ? webLinkUrl(url) : null;
+  if (!web) return false;
+  void openInSafari(web, (href) => t3Platform().openURL(href));
+  return true;
+}
+
+export function openUrl(url: string): void {
+  if (!openWebLinkOnIOS(url)) openSystemUrl(url);
 }

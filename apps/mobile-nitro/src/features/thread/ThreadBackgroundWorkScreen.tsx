@@ -46,6 +46,7 @@ import { Text, View } from "nitro-ui-renderer";
 
 import { m as mNow, type MessageResolver, useMessages } from "../../i18n/messages.ts";
 import { useElapsedClock } from "../../lib/useSecondClock.ts";
+import { openWebLinkOnIOS } from "../../platform/native.ts";
 import type { DetailRoutes } from "../../routes.ts";
 import { orchestrationEnvironment } from "../../state/orchestration.ts";
 import { useReconciledThreadPullRequests } from "../../state/pullRequestObservations.ts";
@@ -601,6 +602,7 @@ export function ThreadBackgroundWorkScreen() {
   };
   const openPullRequest = useCallback(
     (link: ThreadPullRequestLink) => {
+      if (openWebLinkOnIOS(link.url)) return;
       if (projectId === undefined) return;
       navigation.replace("PullRequest", {
         environmentId,

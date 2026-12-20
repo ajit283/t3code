@@ -27,7 +27,7 @@ import { msg, select } from "gt-i18n";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 
 import { m, useMessages } from "../../../i18n/messages.ts";
-import { openUrl, randomUUID } from "../../../platform/native.ts";
+import { openUrl, openWebLinkOnIOS, randomUUID } from "../../../platform/native.ts";
 import type { DetailRoutes } from "../../../routes.ts";
 import { commandError, formatQueryError } from "../../../state/forge.ts";
 import { useOptionalAtomValue } from "../../../state/optionalAtom.ts";
@@ -445,12 +445,13 @@ export function termKind(status: VcsStatusResult | null): TermKind {
   return singular === "merge request" ? "mr" : singular === "change request" ? "cr" : "pr";
 }
 
-/** Opens a change request in its PR screen when a project here reads it, else in Safari. */
+/** iOS opens the original URL. Android can resolve the link against a connected project. */
 export function openThreadPullRequest(
   navigation: Navigation,
   target: Pick<ThreadGitTarget, "environmentId" | "projectId">,
   url: string,
 ) {
+  if (openWebLinkOnIOS(url)) return;
   const projects = appAtomRegistry.get(environmentProjects.projectsAtom);
   const link = resolveChangeRequestLinkTarget({
     url,

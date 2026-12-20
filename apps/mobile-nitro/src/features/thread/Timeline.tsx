@@ -76,7 +76,7 @@ import type { View as NativeView } from "nitro-ui-renderer/hybrids";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
 import { openScheduledTask } from "../../navigation/rootNavigation.ts";
-import { copyText, openUrl } from "../../platform/native.ts";
+import { copyText, openSystemUrl } from "../../platform/native.ts";
 import type { DetailRoutes } from "../../routes.ts";
 import type { DraftAttachment } from "../../state/composerAttachments.ts";
 import { orchestrationEnvironment } from "../../state/orchestration.ts";
@@ -1433,7 +1433,7 @@ function ErrorRow(props: { readonly row: ThreadFeedActivity }) {
           label={m(msg("Verify Google account"))}
           tone="secondary"
           compact
-          onPress={() => openUrl(verificationUrl)}
+          onPress={() => openSystemUrl(verificationUrl)}
         />
       </View>
     </View>

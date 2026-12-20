@@ -20,6 +20,7 @@ import { useRef } from "react";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 
 import { m as mNow, type MessageResolver, useMessages } from "../../../i18n/messages.ts";
+import { openWebLinkOnIOS } from "../../../platform/native.ts";
 import type { DetailRoutes } from "../../../routes.ts";
 import { commandError } from "../../../state/forge.ts";
 import { useReconciledThreadPullRequests } from "../../../state/pullRequestObservations.ts";
@@ -302,6 +303,7 @@ export function useThreadGitMenu(input: {
                 MAX_LINKED_PR_SUBTITLE_LENGTH,
               ),
         onPress: () => {
+          if (openWebLinkOnIOS(link.url)) return;
           if (shell === null) return;
           navigation.push("PullRequest", {
             environmentId: shell.environmentId,

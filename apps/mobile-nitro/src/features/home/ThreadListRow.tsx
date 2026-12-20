@@ -61,6 +61,7 @@ import { memo, type ReactNode } from "react";
 import { useNavigation } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Platform } from "nitro-ui-core";
+import { openWebLinkOnIOS } from "../../platform/native.ts";
 import { Text, View } from "nitro-ui-renderer";
 
 import { useSecondClock } from "../../lib/useSecondClock.ts";
@@ -1588,6 +1589,7 @@ function ThreadListRowView(props: ThreadRowData) {
       ? undefined
       : () => {
           if (thread.issues?.length !== 1) return openThread();
+          if (openWebLinkOnIOS(firstIssue.url)) return;
           navigation.push("Issue", {
             environmentId: thread.environmentId,
             projectId: firstIssue.projectId,
@@ -1608,7 +1610,7 @@ function ThreadListRowView(props: ThreadRowData) {
           environmentId: thread.environmentId,
           threadId: thread.id,
         });
-      } else {
+      } else if (!openWebLinkOnIOS(pr.url)) {
         navigation.push("PullRequest", {
           environmentId: thread.environmentId,
           projectId: thread.projectId,

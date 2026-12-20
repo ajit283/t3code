@@ -265,7 +265,7 @@ function collectGalleryItems(
 /**
  * Markdown from a pull request or issue, matching RN's PullRequestMedia:
  * authenticated forge media proxy, inline images (tapping into swipe gallery), inline video
- * playback, and in-app PR links.
+ * playback, and links to other reviews.
  */
 export const ForgeMarkdown = memo(function ForgeMarkdown(props: {
   readonly text: string;

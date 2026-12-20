@@ -25,7 +25,7 @@ import {
   useCanUseSplitInspector,
   useOptionalSplitView,
 } from "../../navigation/splitView.ts";
-import { openUrl } from "../../platform/native.ts";
+import { openUrl, openWebLinkOnIOS } from "../../platform/native.ts";
 import type { DetailRoutes } from "../../routes.ts";
 import {
   commandError,
@@ -439,18 +439,19 @@ function LinkedPullRequests(props: Rows["linkedPullRequests"]) {
             iconColor={toneColor(theme, status.tone)}
             title={link.title}
             subtitle={`${link.repository}#${link.number}${link.closesIssue ? ` · ${m(msg({ context: "the pull request closes this issue" })`closes`)}` : ""}`}
-            onPress={() =>
-              sameHost
-                ? navigation.push("PullRequest", {
-                    environmentId: params.environmentId,
-                    projectId: params.projectId,
-                    ...(params.host ? { host: params.host } : {}),
-                    repository: link.repository,
-                    number: link.number,
-                    title: `#${link.number}`,
-                  })
-                : openUrl(link.url)
-            }
+            onPress={() => {
+              if (openWebLinkOnIOS(link.url)) return;
+              if (sameHost)
+                navigation.push("PullRequest", {
+                  environmentId: params.environmentId,
+                  projectId: params.projectId,
+                  ...(params.host ? { host: params.host } : {}),
+                  repository: link.repository,
+                  number: link.number,
+                  title: `#${link.number}`,
+                });
+              else openUrl(link.url);
+            }}
           />
         );
       })}
@@ -615,6 +616,7 @@ function EventRow(props: Rows["event"]) {
   // Only a git host's tracker shares its host with the change request it links.
   const sameHost = sourceControlClients.find(params.tracker) !== undefined;
   const openSource = (target: IssueEventReference) => {
+    if (openWebLinkOnIOS(target.url)) return;
     const host = params.host ? { host: params.host } : {};
     if (target.kind === "issue")
       navigation.push("Issue", {

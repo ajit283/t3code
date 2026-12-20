@@ -5,6 +5,7 @@ import { Platform } from "nitro-ui-core";
 import { registerView, type SharedViewProps, View, viewPropsSetters } from "nitro-ui-renderer";
 
 import { type MessageResolver, useMessages } from "../../i18n/messages.ts";
+import { openUrl, openWebLinkOnIOS } from "../../platform/native.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { appearanceTypographyAtom, useAppearanceTypography } from "../../ui/fonts.ts";
 import { type Theme, useTheme } from "../../ui/theme.ts";
@@ -19,6 +20,11 @@ import {
   markdownWithNativeAutolinks,
 } from "./markdownDocument.ts";
 import { fileLinkColor, markdownStyleJson, type MarkdownStyleVariant } from "./markdownStyle.ts";
+
+function openMarkdownLink(url: string) {
+  if (/^(?:mailto|tel):/i.test(url)) openUrl(url);
+  else openWebLinkOnIOS(url);
+}
 
 interface NativeMarkdownProps extends SharedViewProps {
   markdown?: string;
@@ -255,7 +261,7 @@ const MarkdownText = memo(function MarkdownText(props: {
   const {
     bindCitationView,
     onCite,
-    onLinkPress,
+    onLinkPress = Platform.OS === "ios" ? openMarkdownLink : undefined,
     onLinkMenuAction,
     onImagePress,
     onTaskListItemPress,

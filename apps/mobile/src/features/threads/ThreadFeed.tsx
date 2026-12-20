@@ -130,7 +130,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { classifyMarkdownImageSource } from "@t3tools/client-runtime/markdown-images";
-import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
+import { openWebLinkOnIOS, tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { isCustomAppLink, markdownImageSizeKey } from "@t3tools/shared/markdownLinks";
 import {
   contextCompactionTokenCounts,
@@ -3972,6 +3972,8 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       navigation.navigate("WorkflowRun", workflowRun);
       return;
     }
+    // A link to a document or media URL is distinct from tapping an embedded image.
+    if (!imageEmbed && openWebLinkOnIOS(href)) return;
     const media = resolveMarkdownMediaPreview(href, {
       environmentId: props.environmentId,
       threadId: props.threadId,

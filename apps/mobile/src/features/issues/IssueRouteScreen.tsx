@@ -19,7 +19,7 @@ import { AsyncResult } from "effect/reactivity";
 import { T, useGT, useMessages, Var, plural, part } from "gt-react-native";
 import { useContext, useState } from "react";
 import { Platform, Pressable, Share, View } from "react-native";
-import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
+import { openWebLinkOnIOS, tryOpenExternalUrl, tryOpenWebLink } from "../../lib/openExternalUrl";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 
 import { RelativeTime } from "../../components/RelativeTime";
@@ -269,7 +269,7 @@ function LinkedPullRequests(props: {
             accessibilityRole="button"
             accessibilityLabel={gt`${{ status: status.label }} pull request ${{ number: String(link.number) }}, ${{ title: link.title }}`}
             onPress={() =>
-              sameHost
+              sameHost && Platform.OS !== "ios"
                 ? navigation.dispatch(
                     StackActions.push("PullRequest", {
                       environmentId: props.params.environmentId,
@@ -279,7 +279,7 @@ function LinkedPullRequests(props: {
                       ...(props.params.host ? { host: props.params.host } : {}),
                     }),
                   )
-                : void tryOpenExternalUrl(link.url)
+                : void tryOpenWebLink(link.url, "pull-request")
             }
             className="flex-row items-center gap-2 rounded-2xl bg-grouped-card p-3 active:opacity-70"
           >
@@ -426,6 +426,7 @@ function IssueEventRow({
   // Only a git host's tracker shares its host with the change request it links.
   const sameHost = sourceControlClients.find(params.tracker) !== undefined;
   const openSource = (target: IssueEventReference) => {
+    if (openWebLinkOnIOS(target.url)) return;
     const host = params.host ? { host: params.host } : {};
     if (target.kind === "issue") {
       navigation.dispatch(

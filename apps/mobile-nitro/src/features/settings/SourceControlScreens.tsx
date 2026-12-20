@@ -39,7 +39,7 @@ import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Image, Text, TextInput, View } from "nitro-ui-renderer";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
-import { copyText, openUrl } from "../../platform/native.ts";
+import { copyText, openSystemUrl, openUrl } from "../../platform/native.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { commandError, formatQueryError } from "../../state/forge.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
@@ -519,7 +519,7 @@ function AppSignInRow(props: {
         { title: mNow(msg`Open ${{ host: "GitHub" }}`) },
       ],
     ).then((index) => {
-      if (index === 1) openUrl(prompt.verificationUri);
+      if (index === 1) openSystemUrl(prompt.verificationUri);
       else if (index === 0) {
         attempt.current = null;
         setPending(null);
@@ -593,7 +593,7 @@ function AppSignInRow(props: {
           { title: m(msg("Cancel")), style: "cancel" },
         ],
       ).then((index) => {
-        if (index === 0) openUrl(appSignIn.installUrl);
+        if (index === 0) openSystemUrl(appSignIn.installUrl);
         else if (index === 1) signOut();
       });
     } else if (pending !== null && pending !== "starting") {
@@ -706,7 +706,7 @@ function SourceControlTokenForm(props: {
           <ActionLine
             icon="arrow.up.right"
             title={m(msg("Create a token"))}
-            onPress={() => openUrl(credentials.newTokenUrl(target || defaultHost))}
+            onPress={() => openSystemUrl(credentials.newTokenUrl(target || defaultHost))}
           />
         ) : null}
         {saved ? (

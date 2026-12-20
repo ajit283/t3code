@@ -5,6 +5,7 @@ import type { AssistantCitation } from "@t3tools/contracts";
 import { parseAssistantCitationHref } from "@t3tools/shared/assistantCitations";
 import { AssistantCitationSheet } from "../components/AssistantCitationSheet";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
+import { tryOpenWebLink } from "../lib/openExternalUrl";
 import type { SelectableMarkdownTextProps } from "./SelectableMarkdownText.types";
 
 import { MobileEnrichedMarkdownText } from "./EnrichedMarkdownText";
@@ -22,10 +23,14 @@ export type {
   SelectableMarkdownSkill,
 } from "./SelectableMarkdownText.types";
 
+const defaultLinkPress =
+  Platform.OS === "ios" ? (href: string) => void tryOpenWebLink(href, "markdown-link") : undefined;
+
 export function SelectableMarkdownText(props: SelectableMarkdownTextProps) {
   const [citation, setCitation] = useState<AssistantCitation | null>(null);
   const gt = useGT();
   const hasCitations = props.markdown.includes("t3-citation:");
+  const openLink = props.onLinkPress ?? defaultLinkPress;
   const theme = useUniwindTheme();
   const selectionColor = themeColorWithAlpha(theme["--color-focus"], 0.32);
   const selectionHandleColor = theme["--color-focus"];
@@ -43,9 +48,9 @@ export function SelectableMarkdownText(props: SelectableMarkdownTextProps) {
             ? (href) => {
                 const quote = parseAssistantCitationHref(href);
                 if (quote) setCitation(quote);
-                else props.onLinkPress?.(href);
+                else openLink?.(href);
               }
-            : props.onLinkPress
+            : openLink
         }
         fileContextMenu={
           hasCitations

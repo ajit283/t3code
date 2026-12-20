@@ -45,6 +45,7 @@ import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "@react-native-menu/menu";
 import { StackActions, useNavigation } from "@react-navigation/native";
+import { openWebLinkOnIOS } from "../../lib/openExternalUrl";
 import {
   type M,
   mSource,
@@ -1557,6 +1558,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const navigation = useNavigation();
   const handleOpenIssues = useCallback(() => {
     if (issueCount === 1 && firstIssue) {
+      if (openWebLinkOnIOS(firstIssue.url)) return;
       navigation.dispatch(
         StackActions.push("Issue", {
           environmentId: String(thread.environmentId),

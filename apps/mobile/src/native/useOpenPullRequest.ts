@@ -1,4 +1,5 @@
 import { useNavigation, useRoute, StackActions } from "@react-navigation/native";
+import { Platform } from "react-native";
 import { isStandaloneIssueLink, resolveIssueLinkTarget } from "@t3tools/client-runtime/issue-links";
 import {
   nativePullRequestDestination,
@@ -41,6 +42,8 @@ export function useNavigateToPullRequest(options?: { readonly replace?: boolean 
     reportDefect: false,
   });
   return async (url: string, context: PullRequestContext | null) => {
+    // Tap a URL on iOS without probing the forge or pushing a second review screen.
+    if (Platform.OS === "ios") return tryOpenWebLink(url, "pull-request");
     const isLatestPress = takeLatestPress();
     // Read at press time so a config push does not hand every link a new handler.
     const serverConfigs = appAtomRegistry.get(environmentServerConfigsAtom);

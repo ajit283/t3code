@@ -11,7 +11,7 @@ import { LoadingStrip } from "../../components/ui/LoadingStrip";
 import { PdfPreview } from "../../components/PdfPreview";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { useHardwareBack } from "../../lib/backHandler";
-import { tryOpenWebLink } from "../../lib/openExternalUrl";
+import { openWebLinkOnIOS, tryOpenWebLink } from "../../lib/openExternalUrl";
 import { isPdfPreviewUri } from "../../lib/pdfPreview";
 import { webViewDecelerationRate } from "../../lib/webViewDecelerationRate";
 import { useContentTopInset } from "../../components/ui/useBarInset";
@@ -79,6 +79,13 @@ function DocumentWebPreview(props: { readonly uri: string }) {
           allowsInlineMediaPlayback
           setSupportMultipleWindows={false}
           onShouldStartLoadWithRequest={(request) => {
+            if (
+              request.isTopFrame !== false &&
+              request.navigationType === "click" &&
+              isOtherSiteWebLink(request.url, props.uri) &&
+              openWebLinkOnIOS(request.url)
+            )
+              return false;
             if (request.isTopFrame !== false && isPdfPreviewUri(request.url)) {
               setLinkedPdf(request.url);
               return false;

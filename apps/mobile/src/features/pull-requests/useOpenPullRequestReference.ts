@@ -8,7 +8,7 @@ import { useProjects } from "../../state/entities";
 import { environmentServerConfigsAtom } from "../../state/server";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 
-/** A pull request URL submitted in the list search opens it, as a tap on that link would. */
+/** Submitting a reference in the PR list is an explicit request to navigate within the list. */
 export function useOpenPullRequestReference() {
   const projects = useProjects();
   const selectDetail = useSelectWorkspaceDetail();

@@ -6,6 +6,8 @@ import {
 } from "@t3tools/client-runtime/workflows";
 import type { EnvironmentId, WorkflowRunSubject } from "@t3tools/contracts";
 import { StackActions, useNavigation } from "@react-navigation/native";
+import { Platform } from "react-native";
+import { webLinkUrl } from "@t3tools/shared/url";
 
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useWorkflowThreadOpener } from "./WorkflowStepCard";
@@ -23,6 +25,10 @@ export function useWorkflowSubjectOpener(environmentId: EnvironmentId) {
     navigation.dispatch(StackActions.push("Thread", thread)),
   );
   return (subject: WorkflowRunSubject): (() => void) | null => {
+    const url = subject.url;
+    const threadId = workflowReferenceThreadId(subject);
+    const web = Platform.OS === "ios" ? webLinkUrl(url) : null;
+    if (web && threadId === null) return () => void tryOpenExternalUrl(web);
     const issue = workflowReferenceIssue(subject);
     if (issue !== null) {
       return () =>
@@ -50,9 +56,7 @@ export function useWorkflowSubjectOpener(environmentId: EnvironmentId) {
           }),
         );
     }
-    const threadId = workflowReferenceThreadId(subject);
     if (threadId !== null) return threadOpener({ threadId, environmentId: null });
-    const url = subject.url;
     return url === null ? null : () => void tryOpenExternalUrl(url);
   };
 }

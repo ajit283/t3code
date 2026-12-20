@@ -6,6 +6,8 @@ import {
 } from "@t3tools/client-runtime/workflows";
 import type { EnvironmentId, WorkflowRunSubject } from "@t3tools/contracts";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
+import { Platform } from "nitro-ui-core";
+import { webLinkUrl } from "@t3tools/shared/url";
 
 import { openUrl } from "../../platform/native.ts";
 import type { DetailRoutes } from "../../routes.ts";
@@ -45,6 +47,10 @@ export function useWorkflowSubjectOpener(environmentId: EnvironmentId) {
   const openThread = useOpenWorkflowThread();
   const threadTarget = useWorkflowThreadTarget(environmentId);
   return (subject: WorkflowRunSubject): (() => void) | null => {
+    const url = subject.url;
+    const threadId = workflowReferenceThreadId(subject);
+    const web = Platform.OS === "ios" ? webLinkUrl(url) : null;
+    if (web && threadId === null) return () => openUrl(web);
     const title = subject.title === "" ? workflowReferenceLabel(subject) : subject.title;
     const issue = workflowReferenceIssue(subject);
     if (issue !== null) {
@@ -72,12 +78,10 @@ export function useWorkflowSubjectOpener(environmentId: EnvironmentId) {
           title,
         });
     }
-    const threadId = workflowReferenceThreadId(subject);
     if (threadId !== null) {
       const target = threadTarget({ threadId, environmentId: null });
       return target === null ? null : () => openThread(target, title);
     }
-    const url = subject.url;
     return url === null ? null : () => openUrl(url);
   };
 }

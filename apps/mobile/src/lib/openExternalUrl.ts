@@ -1,5 +1,6 @@
+import { openInSafari, webLinkUrl } from "@t3tools/shared/url";
 import * as Schema from "effect/Schema";
-import { Linking } from "react-native";
+import { Linking, Platform } from "react-native";
 
 const ExternalUrlTarget = Schema.Literals([
   "file-preview",
@@ -46,6 +47,12 @@ export async function tryOpenExternalUrl(
   target: ExternalUrlTarget = "external-link",
 ): Promise<boolean> {
   try {
+    if (
+      Platform.OS === "ios" &&
+      (target === "external-link" || target === "markdown-link" || target === "pull-request")
+    ) {
+      return await openInSafari(url, (href) => Linking.openURL(href));
+    }
     await Linking.openURL(url);
     return true;
   } catch (cause) {
@@ -69,5 +76,14 @@ export async function tryOpenWebLink(
   url: string,
   target: ExternalUrlTarget = "external-link",
 ): Promise<boolean> {
-  return /^(?:https?|mailto|tel):/i.test(url) && (await tryOpenExternalUrl(url, target));
+  const href = Platform.OS === "ios" ? (webLinkUrl(url) ?? url) : url;
+  return /^(?:https?|mailto|tel):/i.test(href) && (await tryOpenExternalUrl(href, target));
+}
+
+/** True when iOS takes the tap and the caller should skip its in-app preview. */
+export function openWebLinkOnIOS(url: string | null | undefined): boolean {
+  const web = Platform.OS === "ios" ? webLinkUrl(url) : null;
+  if (!web) return false;
+  void tryOpenExternalUrl(web);
+  return true;
 }

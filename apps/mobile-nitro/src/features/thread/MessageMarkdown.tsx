@@ -389,8 +389,7 @@ function readEnvironmentAppOrigins(environmentId: EnvironmentId): ReadonlyArray<
 }
 
 /**
- * apps/mobile's message link handling: thread links open their thread, change request links
- * their PR screen when a project here reads them, files the file viewer, other links the browser.
+ * Keep workspace files, linked threads and tunneled previews in the workspace.
  */
 function openMessageLink(
   navigation: Navigation,
@@ -425,6 +424,7 @@ function openMessageLink(
       }
       return;
     case "web": {
+      if (Platform.OS === "ios") return openUrl(target.url);
       const projectId = appAtomRegistry.get(environmentThreadDetails.threadAtom(threadRef))
         ?.projection.thread.projectId;
       if (projectId == null) openUrl(target.url);
@@ -989,7 +989,7 @@ const MessageMarkdownContent = memo(function MessageMarkdownContent(
     (href: string) => {
       const target = videoLinks?.targets.get(href);
       const video = target?.video;
-      if (video?.kind === "direct-video") {
+      if (video?.kind === "direct-video" && Platform.OS !== "ios") {
         navigation.push("VideoPreview", {
           url: video.uri,
           name: video.name,

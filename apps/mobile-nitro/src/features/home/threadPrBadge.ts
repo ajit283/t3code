@@ -29,6 +29,7 @@ function presentThreadPrBadge(pullRequests: BadgeThread["pullRequests"]) {
     ? badge.state === "draft"
     : link.snapshot?.isDraft === true && state === "open";
   return {
+    url: link.url,
     host: link.host,
     repository: link.repository,
     number: link.number,

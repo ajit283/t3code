@@ -21,7 +21,7 @@ import type { StackNavigationProp } from "nitro-ui-navigation";
 
 import { m } from "../../i18n/messages.ts";
 import { openAppLink } from "../../navigation/rootNavigation.ts";
-import { openUrl } from "../../platform/native.ts";
+import { openSystemUrl } from "../../platform/native.ts";
 import { setComposerDraftText } from "../../state/composerDrafts.ts";
 import { newChatDraftAtom, selectNewChatProject } from "../../state/newChat.ts";
 import { projectEnvironment } from "../../state/projects.ts";
@@ -229,5 +229,5 @@ export async function suggestAppAccessForRemote(
       { title: m(msg({ context: "verb, installs the GitHub app" })`Install`) },
     ],
   );
-  if (index === 1) openUrl(target.appSignIn.installUrl);
+  if (index === 1) openSystemUrl(target.appSignIn.installUrl);
 }

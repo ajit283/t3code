@@ -24,7 +24,7 @@ export type MessageLinkTarget =
   | { readonly kind: "workflowRun"; readonly run: WorkflowRunLink }
   /** One of the environment's own localhost pages, which this device reaches through the tunnel. */
   | { readonly kind: "loopback"; readonly url: string }
-  /** A web page: a change request opens its PR screen, anything else the browser. */
+  /** A web page, including pull and merge request URLs. */
   | { readonly kind: "web"; readonly url: string }
   | { readonly kind: "external"; readonly url: string }
   | { readonly kind: "app"; readonly url: string }

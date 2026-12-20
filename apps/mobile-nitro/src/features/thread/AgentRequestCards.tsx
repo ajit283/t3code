@@ -48,7 +48,7 @@ import { useRef, useState } from "react";
 import { Text, View } from "nitro-ui-renderer";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
-import { openUrl } from "../../platform/native.ts";
+import { openSystemUrl } from "../../platform/native.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment, useEnvironmentScope } from "../../state/server.ts";
 import { Button } from "../../ui/Button.tsx";
@@ -274,7 +274,7 @@ function PendingSecretRequest(props: {
             label={m(msg`Open ${{ host: link.host }}`)}
             tone="secondary"
             fullWidth
-            onPress={() => openUrl(link.href)}
+            onPress={() => openSystemUrl(link.href)}
           />
           {/* A link found in the reason is already shown there. */}
           {item.url !== undefined ? (

@@ -31,7 +31,7 @@ import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navi
 import { Text, View } from "nitro-ui-renderer";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
-import { openUrl } from "../../platform/native.ts";
+import { openUrl, openWebLinkOnIOS } from "../../platform/native.ts";
 import type { DetailRoutes } from "../../routes.ts";
 import { useReconciledThreadPullRequests } from "../../state/pullRequestObservations.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
@@ -294,7 +294,7 @@ export function ThreadPullRequestsScreen() {
   };
 
   const open = (link: ThreadPullRequestLink) => {
-    if (thread === null) return;
+    if (openWebLinkOnIOS(link.url) || thread === null) return;
     navigation.push("PullRequest", {
       environmentId: thread.environmentId,
       projectId: thread.projectId,
